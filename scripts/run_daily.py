@@ -80,8 +80,8 @@ def main() -> None:
     if r.returncode != 0:
         failures.append("auto_seal")
 
-    # Embed Bitcoin proofs into sealed-forecast timestamps once the calendars have them.
-    for ots in sorted((ROOT / "forecasts" / "sealed").glob("*.ots")):
+    # Embed Bitcoin proofs into sealed-forecast and pre-registration timestamps once the calendars have them.
+    for ots in sorted([*(ROOT / "forecasts" / "sealed").glob("*.ots"), *(ROOT / "docs" / "preregistration").glob("*.ots")]):
         subprocess.run([sys.executable, str(ROOT / "scripts" / "ots.py"), "upgrade", str(ots)], capture_output=True)
         info = subprocess.run([sys.executable, str(ROOT / "scripts" / "ots.py"), "info", str(ots)],
                               capture_output=True, text=True)
