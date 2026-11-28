@@ -103,3 +103,45 @@ end instead of FRED's 45, and from the few days where EIA and FRED differ. CMG d
 
 **Decision.** Adopted. The daily job fetches the nine series from BLS (one batched query a day) and EIA (one
 request per series). Old FRED rows stay in the database; specs no longer use them.
+
+## 4. Do the airline sensors earn their keep? Ablation (2026-11-28)
+
+**Question** (raised by an outside review). United's twin gives substantial prior weight to last year's margin.
+Is its advantage over naive forecasts the sensors, or just its lag and seasonal structure?
+
+**Method.** `scripts/ablation.py` scores each airline twin three ways with the portfolio scorecard's
+walk-forward (same test quarters, same exclusions, 2,000 paths, same seed): the spec as written, the spec with
+every signal removed (only the KPI structure is left), and the spec minus one signal at a time. Skill =
+1 - CRPS(full) / CRPS(variant) on the same quarters; positive means the removed sensors helped. p is a
+two-sided sign-flip permutation test on per-quarter CRPS differences. 27 test quarters (21 for DAL adjusted
+revenue).
+
+| Twin | Op margin: sensors' skill (p), quarters full better | Op margin CRPS: full / no sensors / seasonal | Revenue: sensors' skill (p) |
+|---|---|---|---|
+| UAL | +0.21 (0.001), 20/27 | 1.59 / 2.00 / 2.15 | +0.07 (0.024) |
+| DAL | +0.17 (0.001), 23/27 | 2.34 / 2.82 / 2.31 | +0.08 (0.17); adjusted +0.02 (0.29) |
+| AAL | +0.13 (0.052), 19/27 | 2.00 / 2.31 / 3.07 | +0.07 (0.048) |
+| LUV | -0.11 (0.28), 14/27 | 3.02 / 2.71 / 2.17 | +0.03 (0.45) |
+
+**By sensor (leave one out).** Jet fuel carries the margin result: DAL +0.14 (p 0.001), UAL +0.15 (0.046),
+AAL +0.10 (0.17). Airfare CPI helps revenue a little: AAL +0.09 (0.006), UAL +0.05 (0.07). Airline wages help
+DAL and UAL margins slightly and hurt Southwest's (-0.09, p 0.03). TSA throughput is detectable but tiny
+(about +0.01): it is one national series, the same for every airline. News tone (GDELT) and Wikipedia
+pageviews contribute about zero everywhere.
+
+**Reading.**
+1. United's margin advantage is not its structure: structure alone (2.00) is about as good as a seasonal
+   forecast (2.15); the sensors bring it to 1.59.
+2. The sensor that works is jet fuel, a public market price that analysts already model, and airlines guide
+   fuel cost per gallon. Beating naive forecasts with it says little about beating consensus. What remains
+   testable is timing: fuel's move after analysts last revised. That is the hypothesis pre-registered in
+   `docs/preregistration/airline_margins_v1.md`.
+3. Southwest's sensors hurt. The generic airline pack treats fuel and wages alike for every carrier;
+   Southwest has historically hedged more fuel than its peers. Company economics belong in the spec. Not
+   changed before the pre-registered test, so that test stays clean.
+4. About 60 comparisons are reported here; a few p-values under 0.05 are expected by chance. The results to
+   rely on are DAL and UAL margins (p 0.001) and fuel at DAL.
+5. GDELT's daily rate-limit failures cost no measurable accuracy for these four twins.
+
+**Decision.** Keep the airline sensors. Narrow the next study to fuel-driven operating margin against
+consensus. Fixing GDELT moves down the list.
