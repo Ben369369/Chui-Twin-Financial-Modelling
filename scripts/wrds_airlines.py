@@ -89,7 +89,14 @@ def main() -> None:
              FROM ibes.statsumu_xepsus
              WHERE ticker IN %(codes)s AND measure IN %(measures)s AND fiscalp = 'QTR'
                AND fpedats BETWEEN %(start)s AND %(end)s"""
-    save(db.raw_sql(sql, params=q), "ibes_consensus", sql, out)
+    save(db.raw_sql(sql, params=q), "ibes_consensus", sql, out)  # monthly summary: robustness check only
+    # Per-analyst estimates: the primary consensus is rebuilt from these as of each decision time
+    # (pre-registration section 4). fpi 6-9 are the quarterly horizons.
+    sql = """SELECT ticker, estimator, analys, measure, fpi, fpedats, value, anndats, anntims, actdats, revdats
+             FROM ibes.det_xepsus
+             WHERE ticker IN %(codes)s AND measure IN %(measures)s AND fpi IN ('6', '7', '8', '9')
+               AND fpedats BETWEEN %(start)s AND %(end)s"""
+    save(db.raw_sql(sql, params=q), "ibes_detail", sql, out)
     sql = """SELECT ticker, measure, pends, pdicity, anndats, anntims, value
              FROM ibes.actu_xepsus
              WHERE ticker IN %(codes)s AND measure IN %(measures)s AND pdicity = 'QTR'
