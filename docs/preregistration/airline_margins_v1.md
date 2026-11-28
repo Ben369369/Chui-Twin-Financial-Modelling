@@ -37,12 +37,13 @@ no information beyond consensus (its sensors hurt in the ablation). LUV is not i
 
 ## 3. Frozen model
 
-- Specs as of the commit that adds this file, by `spec_hash` (engine/spec.py):
+- Specs as of the commit that adds the sealed version of this file (with its `.ots`), by `spec_hash`
+  (engine/spec.py):
   - DAL `specs/dal.yaml` `4a6ea686c50dfc0632155b4731e47a5bc068e774b0b67e54d0896c42bc8198cb`
   - UAL `specs/auto/ual.yaml` `c400fceb7c3534ac347da2ddd4eb8b0f49ee17ed2bf42d1665037de3d6f8875e`
   - AAL `specs/auto/aal.yaml` `5c4ebee9ea86e2e6bb3b34ddb4bd6fa104ad0be34df77758ecc7ab6c4d8c2372`
   - LUV `specs/auto/luv.yaml` `fe22e32136b45e50eee4255881b0af666344b549b40d3db1f2daebda16e13fc4`
-- Engine and adapters as of the same commit. No retuning of specs, priors or signals for this test. A
+- Engine, adapters and scripts as of the same commit. No retuning of specs, priors or signals for this test. A
   Southwest model with fuel hedging may be built later; it is a different model and is reported separately.
 - Bug fixes that do not depend on outcomes (for example, scoring against first-reported values) are
   allowed; each is logged in section 8 with its date, and results are shown with and without it.
