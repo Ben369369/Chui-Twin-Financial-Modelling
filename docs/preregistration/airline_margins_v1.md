@@ -57,7 +57,11 @@ no information beyond consensus (its sensors hurt in the ablation). LUV is not i
   observations with `available_at` at or before it.
 - **Consensus.** I/B/E/S (via WRDS, research use only) mean estimate for the fiscal quarter in the latest
   summary statistics computed before the decision time. Consensus margin = consensus operating income
-  (EBIT) / consensus revenue. The consensus date is that statistic's computation date.
+  (EBIT) / consensus revenue (I/B/E/S measure `SAL`). The consensus date is that statistic's computation date.
+- **Which operating-income measure.** I/B/E/S may carry more than one measure that means operating income or
+  EBIT. The one used is decided before any estimate value is read: `scripts/wrds_airlines.py --list-measures`
+  prints only measure codes, definitions and estimate counts; the measure defined as operating income or EBIT
+  with the most quarterly estimates across the four airlines in the sample period is used for all of them.
 - **Basis adjustment.** I/B/E/S operating income is on the analysts' ("street") basis, not GAAP. For each
   airline and quarter, `basis = mean(GAAP margin - I/B/E/S-basis actual margin)` over the 8 prior quarters
   reported before the decision time (at least 4 required, otherwise the event is excluded). Consensus margin
@@ -71,8 +75,11 @@ no information beyond consensus (its sensors hurt in the ablation). LUV is not i
 - **Historical.** Fiscal quarters 2017Q1-2026Q3, excluding 2020Q1-2022Q4 (the travel regime break the specs
   already exclude), all four airlines. About 27 quarters each.
 - **Forward.** Every release from 2027-01-01 to 2027-07-31 (2026Q4, 2027Q1, 2027Q2; about 12 events
-  including LUV). Each forward twin forecast is sealed (hashed and timestamped) at the decision time.
-  Results are reported after each season, but no decision is taken before the end of July 2027.
+  including LUV). From 5 days before each expected release until the release, the daily job seals a fresh
+  twin forecast (hashed and timestamped; `forecasts/decision_seals.yaml`). The forward forecast for an event is
+  the latest seal made at or before the decision time. If none exists (the job did not run), the event is
+  reported as missing, not replaced. Results are reported after each season, but no decision is taken before
+  the end of July 2027.
 - **Return window.** From the decision-time close to the first regular-session close after the release.
 - **Abnormal return.** Stock return minus the equal-weighted return of the other three airlines in the
   same window. CRSP daily returns via WRDS (research use only).

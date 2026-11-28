@@ -1,0 +1,8 @@
+# Daily decision-time seals for pre-registered events (scripts/auto_seal.py).
+# For each ticker, every daily run from days_before the expected release until the release appears in the
+# data (at most days_after past the expected date) seals a fresh forecast. The pre-registered forecast for an
+# event is the latest seal made at or before the last regular-session close before the release.
+preregistration: docs/preregistration/airline_margins_v1.md
+tickers: [DAL, UAL, AAL, LUV]
+days_before: 5
+days_after: 10
