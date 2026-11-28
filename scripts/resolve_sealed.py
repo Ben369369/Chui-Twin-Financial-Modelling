@@ -42,7 +42,10 @@ def resolve(path: Path, conn) -> list[dict]:
     digest = verify(path)
     hash_ok = digest.startswith(path.stem.rsplit("_", 1)[-1])
     sealed_at = datetime.fromisoformat(rec["sealed_at"])
-    truth = {(g.kpi, g.period): g for g in db.load_ground_truth(conn, rec["ticker"])}
+    # First-reported figure per KPI and period (earliest available), never a later restatement.
+    truth = {}
+    for g in sorted(db.load_ground_truth(conn, rec["ticker"]), key=lambda g: g.available_at, reverse=True):
+        truth[(g.kpi, g.period)] = g
     guidance = {(g["kpi"], g["period"]): g["expectation"] for g in rec["expectation_gaps"] if g["source"] == "guidance"}
     rows = []
     for kpi, by_period in rec["forecast"].items():

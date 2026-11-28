@@ -17,7 +17,7 @@ import numpy as np
 
 from engine.evaluation.baselines import baseline_forecasts
 from engine.evaluation.metrics import crps_gaussian, crps_samples, gaussian_interval
-from engine.estimation.calibration import latest_by_period
+from engine.estimation.calibration import first_by_period
 from engine.observation import ExternalForecast, GroundTruth, Observation, as_utc, available_as_of
 from engine.spec import ResolvedSpec
 from engine.twin import Twin
@@ -122,7 +122,7 @@ def walk_forward(
         visible_gt = available_as_of(gt, as_of)
         visible_ext = available_as_of(list(external), as_of)
         for kpi in rspec.kpis:
-            actual_rows = latest_by_period(gt, rspec.ticker, kpi)
+            actual_rows = first_by_period(gt, rspec.ticker, kpi)  # score the announced figure
             if p not in actual_rows:
                 continue
             actual = actual_rows[p]

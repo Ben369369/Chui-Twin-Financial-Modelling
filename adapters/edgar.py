@@ -232,6 +232,12 @@ def extract_values(text: str, rules: dict[str, list[dict]]) -> dict[str, Extract
     return out
 
 
+def release_time_known(row) -> bool:
+    """False for XBRL rows dated by the filing-date fallback (no earnings 8-K matched): their
+    available_at is a guess, so a forecast "just before release" might come after investors saw it."""
+    return not row.source_ref.startswith("SEC XBRL") or "released 8-K" in row.source_ref
+
+
 def filing_period(snap: RawSnapshot, freq: str) -> str:
     """The period an earnings release reports: the one before the period it was filed in."""
     filed = snap.params.get("filing_date") or snap.params["acceptance"][:10]

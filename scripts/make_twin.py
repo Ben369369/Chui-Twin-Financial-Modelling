@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from adapters.edgar import release_time_known  # noqa: E402
 from engine.evaluation.backtest import TWIN, walk_forward  # noqa: E402
 from engine.periods import span  # noqa: E402
 from engine.spec import load_spec  # noqa: E402
@@ -37,17 +38,26 @@ def known_series(conn) -> set[str]:
     return {r[0] for r in conn.execute("SELECT DISTINCT series FROM observations")}
 
 
+def test_periods(rspec, gt) -> tuple[list[str], list[str]]:
+    """(scored periods, quarantined periods). Score on the same history the twin is calibrated on:
+    drop COVID for everyone, plus any regime break the spec excludes (e.g. travel through 2022).
+    Quarantine periods whose release time is unknown (every row dated by the filing-date fallback):
+    a forecast "one hour before release" could then come after the results were public."""
+    periods = sorted({g.period for g in gt})
+    skip = SCORE_EXCLUDE | rspec.excluded_periods
+    candidates = [p for p in periods if p >= TEST_FROM and p not in skip]
+    known = {g.period for g in gt if release_time_known(g)}
+    return [p for p in candidates if p in known], [p for p in candidates if p not in known]
+
+
 def score(rspec, conn) -> dict:
     obs = db.load_observations(conn, [s.series for s in rspec.signals])
     gt = db.load_ground_truth(conn, rspec.ticker)
     periods = sorted({g.period for g in gt})
-    # Score on the same history the twin is calibrated on: drop COVID for everyone, plus
-    # any regime break the spec excludes (e.g. travel through 2022).
-    skip = SCORE_EXCLUDE | rspec.excluded_periods
-    test = [p for p in periods if p >= TEST_FROM and p not in skip]
+    test, quarantined = test_periods(rspec, gt)
     card = walk_forward(rspec, obs, gt, db.load_external(conn, rspec.ticker), test_periods=test, n_paths=2000)
     table = {(r["kpi"], r["model"]): r for r in card.table()}
-    out = {"gt_quarters": len(periods), "test_quarters": len(test), "kpis": {}}
+    out = {"gt_quarters": len(periods), "test_quarters": len(test), "quarantined": quarantined, "kpis": {}}
     skill_naive, skill_seasonal = card.skill("naive_last"), card.skill("seasonal_naive")
     for kpi in rspec.kpis:
         if (kpi, TWIN) not in table:

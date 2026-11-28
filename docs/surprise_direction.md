@@ -13,7 +13,7 @@ Read a row as evidence of an information edge only if the hit rate clears the be
 
 ## Accuracy: is the twin closer to the actual than the expectation?
 
-Same quarters. Gain = CRPS(expectation) - CRPS(twin) per quarter; a point forecast's CRPS is its absolute error. Sign test: how often the twin was closer. Permutation p: exact one-sided paired test on the mean gain (all 2^n sign flips). This uses the size of each quarter's gain, so it has more power than beat/miss, but it answers a different question: closer than the expectation, not the direction of the surprise.
+Same quarters. Gain = CRPS(expectation) - CRPS(twin) per quarter; a point forecast's CRPS is its absolute error. Sign test: how often the twin scored better (a distribution against a point; `scripts/compare_guidance.py` also compares medians with midpoints). Permutation p: exact one-sided paired test on the mean gain (all 2^n sign flips). This uses the size of each quarter's gain, so it has more power than beat/miss, but it answers a different question: a better score than the expectation, not the direction of the surprise.
 
 | Twin | KPI | Against | Quarters | Twin closer | Sign test p | Mean CRPS gain | Permutation p |
 |---|---|---|---|---|---|---|---|

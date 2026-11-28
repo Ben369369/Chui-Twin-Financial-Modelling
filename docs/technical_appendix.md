@@ -58,19 +58,22 @@ expectation), scored walk-forward against the sign of (actual − expectation):
 | Chipotle, comps | consensus | 6 | 3 (50%) | 50% | 0.66 |
 
 Beat/miss keeps one bit per quarter. On the same quarters, a test that also uses the **size** of each quarter's
-gain asks whether the twin's forecast was closer to the actual than the expectation (gain = CRPS of the
+gain asks whether the twin's forecast scored better than the expectation (gain = CRPS of the
 expectation − CRPS of the twin; a point forecast's CRPS is its absolute error; exact one-sided permutation test
 over all 2^n sign flips):
 
-| Twin, KPI | Against | Quarters | Twin closer | Sign test p | Mean CRPS gain | Permutation p |
+| Twin, KPI | Against | Quarters | Twin scored better | Sign test p | Mean CRPS gain | Permutation p |
 |---|---|---|---|---|---|---|
 | Delta, revenue growth | guidance | 14 | 11 of 14 | 0.03 | +1.06 points | **0.005** |
 | Chipotle, comps | guidance | 18 | 15 of 18 | 0.004 | +0.94 points | **0.02** |
 | Chipotle, comps | consensus | 6 | 2 of 6 | 0.89 | −0.37 points | 0.81 |
 
 **Reading it honestly.** Link 1 holds. Link 2 holds against management guidance on accuracy, and the size-based
-test says that is unlikely to be luck: the twin was closer than Delta's own guidance in 11 of 14 quarters (p =
-0.005). Delta beat its guidance in only 7 of 14 quarters, so this is not a guide-low artifact. For Chipotle, which
+test says that is unlikely to be luck: the twin scored better than Delta's own guidance in 11 of 14 quarters (p =
+0.005). That compares a distribution with a point. Point against point, the twin's median was closer than the
+guidance midpoint in only 8 of 14 quarters (p = 0.38); against guidance given a bias correction and an error band
+from its own earlier misses, the twin scored better in 9 of 10 (p = 0.055). The gain is mostly in the forecast's
+uncertainty, not its central estimate (corrected 2026-11-28; `scripts/compare_guidance.py`). Delta beat its guidance in only 7 of 14 quarters, so this is not a guide-low artifact. For Chipotle, which
 guides low, part of the gain may simply correct that bias. The direction test is weaker. Chipotle beat its own
 guidance in 13 of 18 quarters, so the twin's 72% only matches "always predict a beat". Delta's 64% against a 50%
 base rate is suggestive but not conclusive. These are several tests on 14–18 quarters, and the hand-built twins'

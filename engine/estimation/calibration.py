@@ -60,6 +60,16 @@ class KPIModel:
         return float(self.coef_mean[1 + len(self.parents) + self.lags.index(k)])
 
 
+def first_by_period(rows: list[GroundTruth], entity_id: str, kpi: str) -> dict[str, GroundTruth]:
+    """One value per period: the first one reported. Forecasts are scored against what was announced,
+    not a later restatement (an earnings trade settles on the announcement)."""
+    out: dict[str, GroundTruth] = {}
+    for r in sorted(rows, key=lambda r: r.available_at):
+        if r.entity_id == entity_id and r.kpi == kpi and r.period not in out:
+            out[r.period] = r
+    return out
+
+
 def latest_by_period(rows: list[GroundTruth], entity_id: str, kpi: str) -> dict[str, GroundTruth]:
     """One value per period; a later restatement replaces an earlier report."""
     out: dict[str, GroundTruth] = {}

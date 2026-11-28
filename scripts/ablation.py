@@ -3,7 +3,7 @@
     python scripts/ablation.py specs/dal.yaml specs/auto/ual.yaml specs/auto/aal.yaml specs/auto/luv.yaml
     python scripts/ablation.py specs/cmg.yaml --json out.json
 
-Variants, each scored by the same walk-forward as the portfolio scorecard (scripts/make_twin.py):
+Variants, each scored on the same test quarters and walk-forward as the portfolio scorecard (scripts/make_twin.py):
   full        the spec as written
   no_sensors  every signal removed: what is left is the KPI structure (lags, seasonal terms, anchors)
   -<series>   the spec minus one signal (leave one out)
@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 
 from engine.evaluation.backtest import TWIN, walk_forward  # noqa: E402
 from engine.spec import load_spec  # noqa: E402
-from scripts.make_twin import SCORE_EXCLUDE, TEST_FROM  # noqa: E402
+from scripts.make_twin import test_periods  # noqa: E402
 from storage import db  # noqa: E402
 
 N_PATHS = 2000
@@ -61,8 +61,7 @@ def ablate(path: Path, conn) -> dict:
     obs = db.load_observations(conn, [s.series for s in rspec.signals])
     gt = db.load_ground_truth(conn, rspec.ticker)
     ext = db.load_external(conn, rspec.ticker)
-    skip = SCORE_EXCLUDE | rspec.excluded_periods
-    test = [p for p in sorted({g.period for g in gt}) if p >= TEST_FROM and p not in skip]
+    test, _ = test_periods(rspec, gt)
 
     variants = {"full": rspec, "no_sensors": dataclasses.replace(rspec, signals=[])}
     for s in rspec.signals:
